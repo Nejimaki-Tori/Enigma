@@ -54,7 +54,7 @@ class Rotor:
             new_letter_position = (old_letter_position + shift) % 26
             self.letters_position[i] = new_letter_position
 
-class Deflector:
+class Reflector:
 
     def __init__(self, mapping: dict = {}):
         self.mapping = mapping
@@ -71,21 +71,21 @@ class Enigma:
         self.debug_mode = debug_mode
         self.notch_aline_position =  20
         self.rotors = []
-        self.deflector = None
+        self.reflector = None
         self.plug_board = None
 
-    def create_deflector(self, deflector_settings: dict) -> Deflector:
+    def create_reflector(self, reflector_settings: dict) -> Reflector:
         mapping = {}
-        deflector_settings = deflector_settings['settings']
-        for input, output in zip(deflector_settings['input'], deflector_settings['output']):
+        reflector_settings = reflector_settings['settings']
+        for input, output in zip(reflector_settings['input'], reflector_settings['output']):
             input_pos = self.letter_to_position(input)
             ouptut_pos = self.letter_to_position(output)
 
             mapping[input_pos] = ouptut_pos
 
-        deflector = Deflector(mapping)
+        reflector = Reflector(mapping)
 
-        return deflector
+        return reflector
 
     def create_rotor(self, rotor_settings: dict) -> Rotor:
         rotor_idx = rotor_settings['idx'] - 1
@@ -130,7 +130,7 @@ class Enigma:
                     continue
 
                 if item['idx'] == 0:
-                    self.deflector = self.create_deflector(item)
+                    self.reflector = self.create_reflector(item)
                 else:
                     rotor = self.create_rotor(item)
                     self.rotors.append(rotor)
@@ -174,8 +174,8 @@ class Enigma:
                 print(f'{self.position_to_letter(rotor.letters_position[new_position])} -> {self.position_to_letter(new_position)}')
         return new_position
 
-    def deflector_change(self, position: int = 0) -> int:
-        new_position = self.deflector.change_letter(position)
+    def reflector_change(self, position: int = 0) -> int:
+        new_position = self.reflector.change_letter(position)
         if self.debug_mode:
             print(f'{self.position_to_letter(position)} -> {self.position_to_letter(new_position)}')
         return new_position
@@ -199,9 +199,9 @@ class Enigma:
 
         forward_pass_position = self.forward_pass(letter_position)
 
-        deflector_position = self.deflector_change(forward_pass_position)
+        reflector_position = self.reflector_change(forward_pass_position)
 
-        backward_pass_position = self.backward_pass(deflector_position)
+        backward_pass_position = self.backward_pass(reflector_position)
 
         new_letter_position = self.plugboard_change(backward_pass_position)
 
