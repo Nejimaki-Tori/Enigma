@@ -1,14 +1,18 @@
-# AAAAA -> BDZGO
 import json
 from pathlib import Path
 
 class Plug_Board:
 
-    def __init__(self, configuration: str = 'default'):
-        self.configuration = {}
+    def __init__(self, mapping):
+        self.mapping = mapping
 
     def change_letter(self, letter: str = 'A'):
-        return letter
+        if letter not in self.mapping:
+            return letter
+        
+        new_letter =  self.mapping[letter]
+
+        return new_letter
 
 class Rotor:
 
@@ -68,7 +72,7 @@ class Enigma:
         self.notch_aline_position =  20
         self.rotors = []
         self.deflector = None
-        self.plug_board = Plug_Board()
+        self.plug_board = None
 
     def create_deflector(self, deflector_settings: dict) -> Deflector:
         mapping = {}
@@ -105,12 +109,26 @@ class Enigma:
 
         return rotor
 
+    def create_plug_board(self, plug_board_settings: dict) -> Plug_Board:
+        initial_mapping = plug_board_settings['plug_board']
+        new_mapping = initial_mapping.copy()
+        for key, item in initial_mapping.items():
+            new_mapping[item] = key
+
+        plug_board = Plug_Board(new_mapping)
+
+        return plug_board
+
     def setup_enigma(self, path_to_enigma_settings: Path | str):
         path_to_enigma_settings = Path(path_to_enigma_settings)
         with path_to_enigma_settings.open('r', encoding='utf-8') as f:
             enigma_data = json.load(f)
             enigma_data = enigma_data['enigma']
             for item in enigma_data:
+                if 'plug_board' in item:
+                    self.plug_board = self.create_plug_board(item)
+                    continue
+
                 if item['idx'] == 0:
                     self.deflector = self.create_deflector(item)
                 else:
@@ -202,14 +220,13 @@ class Enigma:
 def run():
     enigma = Enigma(debug_mode=False)
 
-    enigma.setup_enigma('settings/rotor_settings.json')
+    enigma.setup_enigma('settings/rotor_settings_wikipedia.json')
 
     enigma.setup_rotors(initial_rotor_settings=[0, 0, 0])
 
     message = 'AAAAA'
     print(enigma.encode_message(message))
 
-    
 
 def main():
     run()

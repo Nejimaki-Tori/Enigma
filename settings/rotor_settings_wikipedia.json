@@ -30,6 +30,10 @@
             "output": "BDFHJLCPRTXVZNYEIWGAKMUSQO", 
             "notch_position": "V"
             }
-        }
-    ]
+        },
+    {
+        "plug_board": {}
+    }
+    ],
+    "test_case": {"input": "AAAAA", "output": "BDZGO"}
 }
