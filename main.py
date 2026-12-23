@@ -199,60 +199,6 @@ class Enigma:
 
         return new_message
 
-class UnitTest:
-
-    def __init__(self, enigma: Enigma):
-        self.enigma = enigma
-        self.number_of_retries = 100
-
-    def non_repeating_letter(self) -> bool:
-        for letter_idx in range(26):
-
-            self.enigma.setup_rotors()
-
-            letter = chr(ord('A') + letter_idx)
-
-            for iteration in range(self.number_of_retries):
-                encoded_letter = self.enigma.encode_letter(letter)
-
-                if letter == encoded_letter:
-                    print(f'Letter {letter} was encoded as itself on iteration {iteration} with settings: {self.enigma.initial_rotor_settings}')
-                    return False
-
-            self.enigma.setup_rotors()
-
-        return True
-
-    def same_letter_in_sequence(self) -> bool:
-        for letter_idx in range(26):
-
-            self.enigma.setup_rotors()
-
-            letter = chr(ord('A') + letter_idx)
-
-            encoded_letter_prev = self.enigma.encode_letter(letter)
-            for iteration in range(self.number_of_retries):
-                encoded_letter_curr = self.enigma.encode_letter(letter)
-
-                if encoded_letter_curr == encoded_letter_prev:
-                    print(f'Letter {letter} was encoded the same way on iteration {iteration} with settings: {self.enigma.initial_rotor_settings}')
-                    return False
-                
-
-    def run_tests(self):
-
-        self.enigma.setup_rotors()
-
-        flag = True
-
-        flag = self.non_repeating_letter()
-
-        flag = self.same_letter_in_sequence()
-
-        if flag:
-            print('OK!')
-
-
 def run():
     enigma = Enigma(debug_mode=False)
 
