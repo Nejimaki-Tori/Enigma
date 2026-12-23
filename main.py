@@ -118,47 +118,6 @@ class Enigma:
                     self.rotors.append(rotor)
 
             self.rotors.sort(key=lambda x: x.idx)
-
-
-    def debug_output(myfunc):
-            def debug_wrapper(*args, **kwargs):
-                self = args[0]
-                if not self.debug_mode:
-                    return myfunc(*args, **kwargs)
-                func_name = myfunc.__name__
-                print(f'running function Enigma.{func_name}()')
-                result = myfunc(*args, **kwargs)
-                if func_name == 'forward_pass':
-                    for rotor in self.rotors[::-1]:
-                        idx = rotor.idx
-                        print(f'rotor_{idx=}, {rotor.letters_position=}')
-                    letter = self.position_to_letter(rotor.letters_position[result])
-                    print(f'{func_name} {result=} for {letter=}')
-                    print()
-                elif func_name == 'shift_rotors':
-                    print()
-                    for rotor in self.rotors[::-1]:
-                        idx = rotor.idx
-                        print('-'*20)
-                        print(f'Notch_position for rotor {idx}: {(rotor.notch_position + rotor.position) % 26}')
-                        print(f'New letters position: {rotor.letters_position}')
-                        print('-'*20)
-                    print()
-                elif func_name == 'setup_rotors':
-                    for rotor in self.rotors:
-                        idx = rotor.idx
-                        print(f'{idx=} | {rotor.transform=}')
-                elif func_name == 'backward_pass':
-                    for rotor in self.rotors[::-1]:
-                        idx = rotor.idx
-                        print(f'rotor_{idx=}, {rotor.letters_position=}')
-                    letter = self.position_to_letter(rotor.letters_position[result])
-                    print(f'{func_name} {result=} for {letter=}')
-                    print()
-    
-                return result
-    
-            return debug_wrapper
     
     def letter_to_position(self, letter: str = 'A') -> int:
         return ord(letter) - ord('A')
@@ -169,13 +128,11 @@ class Enigma:
     def plugboard_change(self, letter: str = 'A') -> str:
         return self.plug_board.change_letter(letter)
 
-    @debug_output
     def setup_rotors(self, initial_rotor_settings: list[int]):
         self.initial_rotor_settings = initial_rotor_settings
         for position, rotor in zip(initial_rotor_settings, self.rotors):
             rotor.set_position(position)
 
-    # @debug_output
     def shift_rotors(self) -> None:
         for rotor in self.rotors[::-1]:
             idx = rotor.idx
@@ -187,30 +144,34 @@ class Enigma:
                 if next_rotor_notch_position == self.notch_aline_position:
                     rotor.shift()
 
-    @debug_output
     def forward_pass(self, position: int = 0):
         self.shift_rotors()
 
         new_position = position
         for rotor in self.rotors[::-1]:
-            print(f'{self.position_to_letter(new_position)} -> {self.position_to_letter(rotor.letters_position[new_position])} => ', end='')
+            if self.debug_mode:
+                print(f'{self.position_to_letter(new_position)} -> {self.position_to_letter(rotor.letters_position[new_position])} => ', end='')
             new_position = rotor.forward_change(new_position)
-            print(f'{self.position_to_letter(rotor.letters_position[new_position])} -> {self.position_to_letter(new_position)}')
+            if self.debug_mode:
+                print(f'{self.position_to_letter(rotor.letters_position[new_position])} -> {self.position_to_letter(new_position)}')
         return new_position
 
     def deflector_change(self, position: int = 0) -> int:
         new_position = self.deflector.change_letter(position)
-        print(f'{self.position_to_letter(position)} -> {self.position_to_letter(new_position)}')
+        if self.debug_mode:
+            print(f'{self.position_to_letter(position)} -> {self.position_to_letter(new_position)}')
         return new_position
 
-    @debug_output
     def backward_pass(self, position: int = 0):
         new_position = position
         for rotor in self.rotors:
-            print(f'{self.position_to_letter(new_position)} -> {self.position_to_letter(rotor.letters_position[new_position])} => ', end='')
+            if self.debug_mode:
+                print(f'{self.position_to_letter(new_position)} -> {self.position_to_letter(rotor.letters_position[new_position])} => ', end='')
             new_position = rotor.backward_change(new_position)
-            print(f'{self.position_to_letter(rotor.letters_position[new_position])} -> {self.position_to_letter(new_position)}')
-        print()
+            if self.debug_mode:
+                print(f'{self.position_to_letter(rotor.letters_position[new_position])} -> {self.position_to_letter(new_position)}')
+        if self.debug_mode:
+            print()
         return new_position
 
     def encode_letter(self, letter: str = 'A'):
