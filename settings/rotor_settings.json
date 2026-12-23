@@ -1,0 +1,35 @@
+{
+    "enigma": [
+    {
+        "idx": 0,
+        "settings": {
+            "input": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            "output": "YRUHQSLDPXNGOKMIEBFZCWVJAT"
+        }
+    },
+    {
+        "idx": 1, 
+        "settings": {
+            "input": "ABCDEFGHIJKLMNOPQRSTUVWXYZ", 
+            "output": "EKMFLGDQVZNTOWYHXUSPAIBRCJ", 
+            "notch_position": "Q"
+            }
+        },
+    {
+        "idx": 2, 
+        "settings": {
+            "input": "ABCDEFGHIJKLMNOPQRSTUVWXYZ", 
+            "output": "AJDKSIRUXBLHWTMCQGZNPYFVOE", 
+            "notch_position": "E"
+            }
+        },
+    {
+        "idx": 3, 
+        "settings": {
+            "input": "ABCDEFGHIJKLMNOPQRSTUVWXYZ", 
+            "output": "BDFHJLCPRTXVZNYEIWGAKMUSQO", 
+            "notch_position": "V"
+            }
+        }
+    ]
+}
